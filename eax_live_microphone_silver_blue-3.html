@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EAX Silver Blue — Live Mic</title>
+<style>
+:root{--blue:#078cff;--deep:#06143b;--silver:#dce4f5;--edge:#7184a8}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:radial-gradient(ellipse at 50% 0%,#244d9a,#050b1e 75%);font-family:Tahoma,Arial,sans-serif;color:#08132d}
+.shell{max-width:1050px;margin:auto;padding:12px;border:5px ridge #aebbd4;border-radius:28px;background:linear-gradient(135deg,#f8fbff,#8295b9 22%,#e8eefb 48%,#8799bd 76%,#f7faff);box-shadow:0 0 25px #087dff, inset 0 0 12px #fff}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 12px}
+.logo{font-size:clamp(38px,8vw,76px);font-weight:1000;font-style:italic;letter-spacing:-5px;color:#eaf6ff;text-shadow:3px 4px 0 #0649b5,-2px -2px 2px #fff,0 0 15px #008cff}
+.window{display:flex;gap:8px}.window span{width:38px;height:34px;border:2px solid #315eae;border-radius:8px;background:linear-gradient(#fff,#168aff);text-align:center;font-size:24px;font-weight:bold;box-shadow:inset 0 0 5px white}
+.display{margin:0 18px 14px;padding:14px;border:5px ridge #8da4d3;border-radius:22px;background:linear-gradient(120deg,#02091e,#071e5e);color:#55baff;text-align:center;box-shadow:inset 0 0 18px #078cff}
+.clock{font: bold 34px monospace;text-shadow:0 0 10px #168cff}.status{font-size:22px;margin-top:5px;color:#d5eaff}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 0 16px}
+button,.select{cursor:pointer;border:3px ridge #8799ba;border-radius:13px;background:linear-gradient(#fff,#9eacc8 55%,#edf3ff);color:#061638;font-weight:bold;padding:11px 17px;box-shadow:inset 0 0 7px #fff,0 2px 4px #52617d}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}
+.primary{background:linear-gradient(#dff7ff,#2b9dff 55%,#0753cb);color:#fff;text-shadow:0 1px 2px #002a70;border-color:#1c65ce}
+.round{width:60px;height:58px;border-radius:50%;font-size:24px;padding:0}
+.main{display:grid;grid-template-columns: minmax(230px,.9fr) minmax(300px,1.3fr);gap:12px}
+.panel{border:4px ridge #8799b8;border-radius:17px;padding:12px;background:linear-gradient(135deg,#f5f7ff,#b5c1da);box-shadow:inset 0 0 8px #fff}
+.panel h3{margin:-2px -2px 12px;padding:10px;border-radius:8px;background:linear-gradient(#0b58ce,#001b70);color:#fff;font-size:19px}
+.micbox{background:#06122f;border:2px solid #168cff;border-radius:9px;color:#bde5ff;min-height:190px;padding:18px;text-align:center}
+.micicon{font-size:56px}.muted{color:#43516e;font-size:13px;line-height:1.6}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}.tabs button{flex:1;min-width:75px;padding:9px 5px}
+.row{display:grid;grid-template-columns: minmax(115px,1fr) minmax(100px,1.1fr) 48px;gap:8px;align-items:center;margin:12px 0}
+input[type=range]{width:100%;accent-color:#087bff}
+input[type=checkbox]{width:19px;height:19px;accent-color:#087bff;vertical-align:middle}
+select{width:100%;padding:10px;border:2px solid #7587a9;border-radius:8px;background:linear-gradient(#fff,#d6def0);font-weight:bold}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.footer{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px}
+.note{font-size:12px;line-height:1.7;color:#273b63;margin:12px 4px 2px}
+.badge{display:inline-block;padding:5px 10px;border-radius:20px;background:#d9ebff;color:#064ba5;font-weight:bold}
+@media(max-width:720px){.main{grid-template-columns:1fr}.row{grid-template-columns:105px 1fr 42px}.shell{padding:8px}.display{margin-inline:5px}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <div class="top"><div class="logo">EAX</div><div class="window"><span>−</span><span>□</span><span>×</span></div></div>
+ <div class="display"><div class="clock">LIVE MIC</div><div class="status" id="status">الميكروفون غير متصل</div></div>
+ <div class="controls">
+  <button class="primary" id="connect">🎙 ربط المايك</button>
+  <button id="disconnect">■ فصل المايك</button>
+  <span class="badge" id="liveBadge">LIVE: OFF</span>
+ </div>
+ <div class="main">
+  <section class="panel">
+   <h3>🎙 مدخل المايك المباشر</h3>
+   <div class="micbox"><div class="micicon">🎤</div><div id="micText">اضغط «ربط المايك» واسمح للمتصفح باستخدام الميكروفون.</div><p class="muted">لا يوجد تسجيل ولا حفظ ولا رفع للصوت. تتم معالجة الصوت مباشرة أثناء الكلام فقط.</p></div>
+   <div class="row"><label>مستوى المايك</label><input id="micGain" type="range" min="0" max="2" step=".01" value="1"><output id="micGainVal">100%</output></div>
+   <div class="row"><label>مستوى الخرج</label><input id="outGain" type="range" min="0" max="1" step=".01" value=".65"><output id="outGainVal">65%</output></div>
+   <p class="muted">استخدم سماعة رأس لتجنب الصفير أو رجوع صوت السماعات إلى المايك.</p>
+  </section>
+  <section class="panel">
+   <div class="tabs"><button class="primary">المؤثرات</button><button>الواجهة</button><button>الصوت</button><button>حول</button></div>
+   <h3>✧ مؤثرات الصوت الحية</h3>
+   <div class="row"><label><input id="reverbOn" type="checkbox" checked> صدى الصوت</label><input id="reverb" type="range" min="0" max="1" step=".01" value=".35"><output id="reverbVal">35%</output></div>
+   <div class="row"><label><input id="echoOn" type="checkbox"> تأثير التكرار</label><input id="echo" type="range" min="0" max=".85" step=".01" value=".2"><output id="echoVal">20%</output></div>
+   <div class="row"><label><input id="roomOn" type="checkbox" checked> تأثير القاعة</label><input id="room" type="range" min="0" max="1" step=".01" value=".45"><output id="roomVal">45%</output></div>
+   <label>بيئة الصوت</label>
+   <select id="preset">
+    <option value="small">غرفة صغيرة</option><option value="room">غرفة</option><option value="hall" selected>قاعة كبيرة</option><option value="cave">كهف</option><option value="cathedral">كاتدرائية</option><option value="wide">صدى واسع</option>
+   </select>
+   <div class="grid2">
+    <label><input id="bass" type="checkbox"> تعزيز الجهير</label>
+    <label><input id="bright" type="checkbox"> وضوح الصوت</label>
+    <label><input id="dry" type="checkbox" checked> الصوت الأصلي</label>
+    <label><input id="effects" type="checkbox" checked> تفعيل المؤثرات</label>
+   </div>
+   <div class="footer"><button id="reset">إعادة ضبط</button><span class="badge">EAX • REALTIME</span></div>
+  </section>
+ </div>
+ <p class="note">تنبيه: هذه واجهة مستقلة لمعالجة صوت المايك داخل المتصفح، وليست تعريف EAX الأصلي ولا تغيّر صوت النظام أو التطبيقات الأخرى. يحتاج ربط المايك إلى إذن المتصفح واتصال آمن HTTPS أو localhost. لا تفتح الصوت على سماعات خارجية بصوت مرتفع.</p>
+</div>
+<script>
+let ctx=null, stream=null, source=null, inputGain=null, dryGain=null, wetGain=null, convolver=null, delay=null, feedback=null, delayGain=null, bassFilter=null, presence=null, master=null;
+const $=id=>document.getElementById(id);
+function impulse(seconds,decay){
+ const rate=ctx.sampleRate, len=Math.floor(rate*seconds), b=ctx.createBuffer(2,len,rate);
+ for(let c=0;c<2;c++){let d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}
+ return b;
+}
+function update(){
+ if(!ctx)return;
+ const active=$('effects').checked;
+ inputGain.gain.value=+$('micGain').value;
+ master.gain.value=+$('outGain').value;
+ dryGain.gain.value=active&&$('dry').checked?1:0;
+ wetGain.gain.value=active&&$('reverbOn').checked?+$('reverb').value:0;
+ delayGain.gain.value=active&&$('echoOn').checked?+$('echo').value:0;
+ feedback.gain.value=active&&$('echoOn').checked?.22:0;
+ bassFilter.gain.value=active&&$('bass').checked?7:0;
+ presence.gain.value=active&&$('bright').checked?4:0;
+}
+async function connect(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('المتصفح لا يدعم ربط المايك. افتح الصفحة عبر HTTPS في Chrome.');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+  ctx=new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume();
+  source=ctx.createMediaStreamSource(stream);inputGain=ctx.createGain();dryGain=ctx.createGain();wetGain=ctx.createGain();master=ctx.createGain();
+  convolver=ctx.createConvolver();convolver.buffer=impulse(2.8,2.3);
+  delay=ctx.createDelay(1);delay.delayTime.value=.28;feedback=ctx.createGain();delayGain=ctx.createGain();
+  bassFilter=ctx.createBiquadFilter();bassFilter.type='lowshelf';bassFilter.frequency.value=150;
+  presence=ctx.createBiquadFilter();presence.type='peaking';presence.frequency.value=3200;presence.Q.value=1;
+  source.connect(inputGain);
+  inputGain.connect(bassFilter);bassFilter.connect(presence);
+  presence.connect(dryGain);dryGain.connect(master);
+  presence.connect(convolver);convolver.connect(wetGain);wetGain.connect(master);
+  presence.connect(delay);delay.connect(delayGain);delayGain.connect(master);delay.connect(feedback);feedback.connect(delay);
+  master.connect(ctx.destination);
+  $('status').textContent='الميكروفون متصل — الصوت مباشر';$('micText').textContent='الميكروفون يعمل الآن. تكلم للتجربة.';$('liveBadge').textContent='LIVE: ON';
+  $('connect').disabled=true;update();
+ }catch(e){$('status').textContent='تعذر تشغيل المايك';$('micText').textContent=e.message||'تأكد من إذن الميكروفون.';}
+}
+function disconnect(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(ctx)ctx.close();
+ stream=ctx=source=inputGain=dryGain=wetGain=convolver=delay=feedback=delayGain=bassFilter=presence=master=null;
+ $('status').textContent='الميكروفون غير متصل';$('micText').textContent='تم فصل المايك.';$('liveBadge').textContent='LIVE: OFF';$('connect').disabled=false;
+}
+$('connect').onclick=connect;$('disconnect').onclick=disconnect;
+['micGain','outGain','reverb','echo','room'].forEach(id=>$(id).addEventListener('input',()=>{
+ $(id+'Val').textContent=Math.round(($(id).value)*100)+'%';update();
+}));
+['reverbOn','echoOn','roomOn','bass','bright','dry','effects'].forEach(id=>$(id).onchange=update);
+$('preset').onchange=()=>{
+ if(!convolver)return;
+ const p=$('preset').value, settings={small:[.8,3.8],room:[1.4,2.8],hall:[2.8,2.3],cave:[3.8,1.6],cathedral:[5.5,1.7],wide:[4.2,2.1]};
+ convolver.buffer=impulse(...settings[p]);
+};
+$('reset').onclick=()=>{
+ $('micGain').value=1;$('outGain').value=.65;$('reverb').value=.35;$('echo').value=.2;$('room').value=.45;
+ $('reverbOn').checked=true;$('echoOn').checked=false;$('roomOn').checked=true;$('bass').checked=false;$('bright').checked=false;$('dry').checked=true;$('effects').checked=true;$('preset').value='hall';
+ ['micGain','outGain','reverb','echo','room'].forEach(id=>$(id+'Val').textContent=Math.round(+$($(id).id).value*100)+'%');update();
+};
+</script>
+</body></html>
